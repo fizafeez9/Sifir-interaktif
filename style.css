@@ -72,6 +72,25 @@ body.menu-active-bg {
     box-shadow: 0 1px 0 #222;
 }
 
+/* Butang Tebus Kredit di halaman Latihan & Kefahaman */
+.credit-btn {
+    background: #9b59b6;
+    color: #fff;
+    border: 2px solid #222;
+    padding: 6px 12px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 3px 0 #222;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.credit-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #222;
+}
+
 /* Bahagian Tajuk Ucapan */
 .menu-title-area {
     text-align: center;
@@ -144,7 +163,7 @@ body.menu-active-bg {
     box-shadow: 0 8px 25px rgba(0,0,0,0.2);
     text-align: center;
     box-sizing: border-box;
-    width: 100%; 
+    width: 100%;
     max-height: 90vh; /* Memastikan kad cukup besar tapi kemas */
     overflow-y: auto;  /* Membolehkan skrol jika kandungan panjang */
 }
@@ -211,7 +230,7 @@ body.menu-active-bg {
 
 /* ==========================================
    STYLE KHAS UNTUK POPUP KEPUTUSAN ("TAHNIAH!")
-   ================================---------- */
+   ========================================== */
 .modal {
     position: fixed;
     top: 0;
@@ -234,4 +253,8 @@ body.menu-active-bg {
     text-align: center;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
     box-sizing: border-box;
+}
+
+#credit-history-modal .modal-content {
+    max-width: 420px;
 }
