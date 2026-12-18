@@ -9,6 +9,170 @@ let isLatihanKefahamanMode = false;
 let currentPiawaianLevel = 1; // Kalau nak bahagikan kepada Bahagian A, B, C
 
 // ==========================================
+// BANK SOALAN LATIHAN & KEFAHAMAN (PDF L1 - L20)
+// ==========================================
+const latihanKefahamanQuestions = {
+    1: [
+        { q: "1. Nyatakan nilai tempat bagi digit 7 dalam nombor 4,725.", answers: ["ratus"] },
+        { q: "2. Nyatakan nilai digit bagi digit 6 dalam nombor 6,319.", answers: ["6000", "6,000"] },
+        { q: "3. Cerakinkan nombor 3,842 mengikut nilai digit.", answers: ["3000+800+40+2", "3,000+800+40+2", "3000 + 800 + 40 + 2", "3,000 + 800 + 40 + 2"] },
+        { q: "4. Apakah nombor bagi: 5 ribu + 0 ratus + 9 puluh + 4 sa?", answers: ["5094", "5,094"] },
+        { q: "5. Bundarkan nombor 2,468 kepada ratus yang terdekat.", answers: ["2500", "2,500"] }
+    ],
+    2: [
+        { q: "1. Susun nombor berikut mengikut tertib menaik: 4,210, 4,120, 4,201, 4,021.", answers: ["4021, 4120, 4201, 4210", "4,021, 4,120, 4,201, 4,210"] },
+        { q: "2. Susun nombor berikut mengikut tertib menurun: 785, 875, 758, 857.", answers: ["875, 857, 785, 758"] },
+        { q: "3. Antara 3,654 dengan 3,564, nombor manakah yang lebih besar?", answers: ["3654", "3,654"] },
+        { q: "4. Lengkapkan pola nombor berikut: 1,200, 1,250, ___, 1,350, 1,400.", answers: ["1300", "1,300"] },
+        { q: "5. Isi tempat kosong dengan perkataan lebih daripada atau kurang daripada: 945 ___ 954.", answers: ["kurang daripada"] }
+    ],
+    3: [
+        { q: "1. 324 + 145 =", answers: ["469"] },
+        { q: "2. 512 + 267 =", answers: ["779"] },
+        { q: "3. 1,430 + 2,345 =", answers: ["3775", "3,775"] },
+        { q: "4. 4,123 + 3,564 =", answers: ["7687", "7,687"] },
+        { q: "5. 6,052 + 1,724 =", answers: ["7776", "7,776"] }
+    ],
+    4: [
+        { q: "1. 468 + 275 =", answers: ["743"] },
+        { q: "2. 1,584 + 2,639 =", answers: ["4223", "4,223"] },
+        { q: "3. 3,746 + 4,875 =", answers: ["8621", "8,621"] },
+        { q: "4. 5,290 + 1,835 + 412 =", answers: ["7537", "7,537"] },
+        { q: "5. Sebuah sekolah mempunyai 1,465 murid lelaki dan 1,588 murid perempuan. Berapakah jumlah murid?", answers: ["3053", "3,053", "3053 murid", "3,053 murid"] }
+    ],
+    5: [
+        { q: "1. 876 - 354 =", answers: ["522"] },
+        { q: "2. 500 - 168 =", answers: ["332"] },
+        { q: "3. 4,250 - 1,685 =", answers: ["2565", "2,565"] },
+        { q: "4. 7,000 - 2,436 =", answers: ["4564", "4,564"] },
+        { q: "5. 8,312 - 3,547 =", answers: ["4765", "4,765"] }
+    ],
+    6: [
+        { q: "1. 450 + 230 - 180 =", answers: ["500"] },
+        { q: "2. 900 - 350 + 175 =", answers: ["725"] },
+        { q: "3. 1,240 + 860 - 525 =", answers: ["1575", "1,575"] },
+        { q: "4. 3,500 - 1,280 + 645 =", answers: ["2865", "2,865"] },
+        { q: "5. 2,450 + 1,150 - 1,900 =", answers: ["1700", "1,700"] }
+    ],
+    7: [
+        { q: "1. 340 + [ ] = 500. Nilai anu:", answers: ["160"] },
+        { q: "2. [ ] + 280 = 750. Nilai anu:", answers: ["470"] },
+        { q: "3. 650 - [ ] = 420. Nilai anu:", answers: ["230"] },
+        { q: "4. [ ] - 195 = 305. Nilai anu:", answers: ["500"] },
+        { q: "5. 1,200 + [ ] = 2,000. Nilai anu:", answers: ["800"] }
+    ],
+    8: [
+        { q: "1. 7 x 6 =", answers: ["42"] },
+        { q: "2. 9 x 8 =", answers: ["72"] },
+        { q: "3. 45 x 10 =", answers: ["450"] },
+        { q: "4. 12 x 100 =", answers: ["1200", "1,200"] },
+        { q: "5. 8 x 1,000 =", answers: ["8000", "8,000"] }
+    ],
+    9: [
+        { q: "1. 23 x 3 =", answers: ["69"] },
+        { q: "2. 48 x 4 =", answers: ["192"] },
+        { q: "3. 125 x 5 =", answers: ["625"] },
+        { q: "4. 234 x 6 =", answers: ["1404", "1,404"] },
+        { q: "5. 1,042 x 7 =", answers: ["7294", "7,294"] }
+    ],
+    10: [
+        { q: "1. 56 / 8 =", answers: ["7"] },
+        { q: "2. 72 / 9 =", answers: ["8"] },
+        { q: "3. 29 / 4 =", answers: ["7 baki 1", "7baki1"] },
+        { q: "4. 47 / 5 =", answers: ["9 baki 2", "9baki2"] },
+        { q: "5. 65 / 7 =", answers: ["9 baki 2", "9baki2"] }
+    ],
+    11: [
+        { q: "1. 84 / 2 =", answers: ["42"] },
+        { q: "2. 96 / 4 =", answers: ["24"] },
+        { q: "3. 345 / 3 =", answers: ["115"] },
+        { q: "4. 648 / 6 =", answers: ["108"] },
+        { q: "5. 1,240 / 5 =", answers: ["248"] }
+    ],
+    12: [
+        { q: "1. Tuliskan pecahan wajar bagi 3 daripada 8 bahagian yang berlorek.", answers: ["3/8"] },
+        { q: "2. Antara 2/5 dengan 4/5, pecahan manakah yang lebih kecil?", answers: ["2/5"] },
+        { q: "3. Nyatakan pecahan setara bagi 1/2 = [ ]/4.", answers: ["2"] },
+        { q: "4. Nyatakan pecahan setara bagi 2/3 = [ ]/6.", answers: ["4"] },
+        { q: "5. Permudahkan pecahan 4/8 kepada bentuk termudah.", answers: ["1/2"] }
+    ],
+    13: [
+        { q: "1. Tukar pecahan 7/10 kepada nombor perpuluhan.", answers: ["0.7"] },
+        { q: "2. Tukar pecahan 25/100 kepada nombor perpuluhan.", answers: ["0.25"] },
+        { q: "3. Antara 0.45 dengan 0.54, nombor manakah yang lebih besar?", answers: ["0.54"] },
+        { q: "4. Kira: 0.32 + 0.45 =", answers: ["0.77"] },
+        { q: "5. Kira: 0.89 - 0.34 =", answers: ["0.55"] }
+    ],
+    14: [
+        { q: "1. RM45.50 + RM23.20 =", answers: ["rm68.70", "68.70"] },
+        { q: "2. RM125.80 + RM64.50 =", answers: ["rm190.30", "190.30"] },
+        { q: "3. RM100.00 - RM38.60 =", answers: ["rm61.40", "61.40"] },
+        { q: "4. RM540.25 - RM215.75 =", answers: ["rm324.50", "324.50"] },
+        { q: "5. Ali ada RM50.00. Dia membeli buku RM18.50 dan pensel RM4.20. Berapakah baki wangnya?", answers: ["rm27.30", "27.30"] }
+    ],
+    15: [
+        { q: "1. RM12 x 5 =", answers: ["rm60", "rm60.00", "60"] },
+        { q: "2. RM34.50 x 4 =", answers: ["rm138.00", "rm138", "138.00", "138"] },
+        { q: "3. RM150.00 x 6 =", answers: ["rm900.00", "rm900", "900.00", "900"] },
+        { q: "4. RM84.00 / 4 =", answers: ["rm21.00", "rm21", "21.00", "21"] },
+        { q: "5. RM270.00 / 9 =", answers: ["rm30.00", "rm30", "30.00", "30"] }
+    ],
+    16: [
+        { q: "1. 1 jam = ___ minit.", answers: ["60"] },
+        { q: "2. 2 jam 30 minit = ___ minit.", answers: ["150"] },
+        { q: "3. 180 minit = ___ jam.", answers: ["3"] },
+        { q: "4. Kira: 3 jam 20 minit + 1 jam 35 minit =", answers: ["4 jam 55 minit"] },
+        { q: "5. Kira: 4 jam 50 minit - 2 jam 15 minit =", answers: ["2 jam 35 minit"] }
+    ],
+    17: [
+        { q: "1. 1 minggu = ___ hari.", answers: ["7"] },
+        { q: "2. 1 tahun = ___ bulan.", answers: ["12"] },
+        { q: "3. 3 minggu = ___ hari.", answers: ["21"] },
+        { q: "4. Kelas bermula pukul 8:00 pagi dan tamat pukul 9:30 pagi. Berapakah tempoh kelas itu?", answers: ["1 jam 30 minit"] },
+        { q: "5. Selepas bulan Ogos ialah bulan ___.", answers: ["september"] }
+    ],
+    18: [
+        { q: "1. 1 m = ___ cm.", answers: ["100"] },
+        { q: "2. 4 m = ___ cm.", answers: ["400"] },
+        { q: "3. 250 cm = ___ m ___ cm.", answers: ["2 m 50 cm"] },
+        { q: "4. Kira: 145 cm + 230 cm =", answers: ["375 cm", "375"] },
+        { q: "5. Kira: 5 m - 2 m 40 cm =", answers: ["2 m 60 cm"] }
+    ],
+    19: [
+        { q: "1. 1 kg = ___ g.", answers: ["1000", "1,000"] },
+        { q: "2. 3 kg = ___ g.", answers: ["3000", "3,000"] },
+        { q: "3. 1,500 g = ___ kg ___ g.", answers: ["1 kg 500 g"] },
+        { q: "4. Kira: 420 g + 680 g =", answers: ["1100 g", "1,100 g", "1100", "1,100"] },
+        { q: "5. Kira: 4 kg - 1 kg 350 g =", answers: ["2 kg 650 g"] }
+    ],
+    20: [
+        { q: "1. 1 l = ___ ml.", answers: ["1000", "1,000"] },
+        { q: "2. 5 l = ___ ml.", answers: ["5000", "5,000"] },
+        { q: "3. 2,400 ml = ___ l ___ ml.", answers: ["2 l 400 ml"] },
+        { q: "4. Kira: 750 ml + 450 ml =", answers: ["1200 ml", "1,200 ml", "1200", "1,200"] },
+        { q: "5. Kira: 3 l - 1 l 250 ml =", answers: ["1 l 750 ml"] }
+    ]
+}; //[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)
+
+function normalizeAnswerText(val) {
+    return String(val || '')
+        .toLowerCase()
+        .replace(/,/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function resetLatihanInputUI() {
+    const inputWrap = document.getElementById('latihan-input-container');
+    if (inputWrap) {
+        inputWrap.classList.add('hidden');
+        inputWrap.innerHTML = '';
+    }
+    const optionsWrap = document.getElementById('options-container');
+    if (optionsWrap) optionsWrap.style.display = 'block';
+}
+
+// ==========================================
 // SISTEM KREDIT & LOCK LEVEL (LOCALSTORAGE)
 // ==========================================
 
@@ -160,6 +324,7 @@ function showRegisterPage(e) {
 }
 
 function showMainMenu() {
+    resetLatihanInputUI();
     document.getElementById('register-page').classList.add('hidden');
     document.getElementById('login-page').classList.add('hidden');
     document.getElementById('level-page').classList.add('hidden');
@@ -243,13 +408,9 @@ function openLatihanKefahamanLevel(lvl) {
         return;
     }
 
-    const basePool = (typeof levelsQuestions !== 'undefined' && levelsQuestions[lvl])
-        ? levelsQuestions[lvl]
-        : (typeof levelsQuestions !== 'undefined' ? levelsQuestions[1] : []);
-
-    const fiveQuestions = basePool.slice(0, 5);
-    if (!fiveQuestions.length) {
-        alert(`Level ${lvl} (5 Kredit) — tiada bank soalan dijumpai.`);
+    const questions = latihanKefahamanQuestions[lvl] || [];
+    if (questions.length !== 5) {
+        alert(`Level ${lvl} (5 Kredit) — soalan belum lengkap.`);
         return;
     }
 
@@ -261,13 +422,85 @@ function openLatihanKefahamanLevel(lvl) {
     currentLevel = lvl;
     currentQuestionIndex = 0;
     scoreCount = 0;
-    currentLevelQuestions = fiveQuestions;
+    currentLevelQuestions = questions;
 
     document.getElementById('latihan-kefahaman-page').classList.add('hidden');
     document.getElementById('main-menu-page').classList.add('hidden');
-    document.getElementById('game-page').classList.remove('hidden');
+    document.getElementById('explanation-box').classList.add('hidden');
+    document.getElementById('question-image-container').classList.add('hidden');
+    document.getElementById('options-container').style.display = 'none';
 
-    loadQuestion();
+    const inputWrap = document.getElementById('latihan-input-container');
+    inputWrap.classList.remove('hidden');
+    inputWrap.innerHTML = '';
+
+    document.getElementById('current-stage-title').innerText = `Latihan & Kefahaman - Level ${lvl}`;
+    document.getElementById('question-counter').innerText = `5 Soalan (5 Kredit)`;
+    document.getElementById('question-text').innerText = `Isikan jawapan bagi semua 5 soalan di bawah, kemudian tekan Hantar Jawapan.`;
+
+    questions.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'latihan-q-card';
+        card.innerHTML = `
+            <div style="font-weight:700;color:#222;font-size:15px;">${item.q}</div>
+            <input type="text" id="latihan-ans-${idx}" class="latihan-input-box" placeholder="Taip jawapan anda di sini..." autocomplete="off">
+        `;
+        inputWrap.appendChild(card);
+    });
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'button';
+    submitBtn.className = 'monster-btn btn-green';
+    submitBtn.innerText = `✅ Hantar Jawapan Level ${lvl}`;
+    submitBtn.onclick = () => submitLatihanKefahamanAnswers(lvl);
+    inputWrap.appendChild(submitBtn);
+
+    document.getElementById('game-page').classList.remove('hidden');
+    window.scrollTo(0, 0);
+}
+
+function submitLatihanKefahamanAnswers(lvl) {
+    const questions = latihanKefahamanQuestions[lvl] || [];
+    if (!questions.length) return;
+
+    let correctCount = 0;
+    const reviewHtml = [];
+
+    questions.forEach((item, idx) => {
+        const inputEl = document.getElementById(`latihan-ans-${idx}`);
+        const rawAns = inputEl ? inputEl.value : '';
+        const normAns = normalizeAnswerText(rawAns);
+        const accepted = (item.answers || []).map(normalizeAnswerText);
+        const isRight = normAns !== '' && accepted.includes(normAns);
+
+        if (isRight) correctCount++;
+
+        reviewHtml.push(`
+            <div style="text-align:left;font-size:13px;padding:6px 8px;margin-bottom:6px;border-radius:8px;background:${isRight ? '#e8f5e9' : '#ffebee'};">
+                <div><strong>S${idx + 1}:</strong> Jawapan anda: <em>${rawAns || '-'}</em> ${isRight ? '✅' : '❌'}</div>
+            </div>
+        `);
+    });
+
+    scoreCount = correctCount;
+
+    const wasLocked = isLevelCompleted(lvl);
+    completeLatihanLevel(lvl, scoreCount, questions.length, 'Soalan 1 - 5');
+
+    const modalList = document.getElementById('modal-results-list');
+    const lockMsg = wasLocked
+        ? '<p style="color:#555;font-size:13px;">🔒 Level ini sudah dikunci sebelum ini.</p>'
+        : `<p style="color:#155724;font-weight:700;font-size:14px;">⭐ +5 Kredit ditambah & Level ${lvl} telah dikunci!</p>`;
+
+    modalList.innerHTML = `
+        <p style="font-size:16px;margin:10px 0;">Keputusan <strong>Latihan & Kefahaman (Level ${lvl})</strong>:</p>
+        <h3 style="color:#4e54c8;font-size:24px;">Skor: ${scoreCount} / ${questions.length}</h3>
+        ${lockMsg}
+        <div style="max-height:170px;overflow-y:auto;margin-top:8px;">${reviewHtml.join('')}</div>
+    `;
+
+    saveStudentHistory(`Latihan & Kefahaman (Lvl ${lvl})`, `Skor: ${scoreCount}/${questions.length}`);
+    document.getElementById('result-modal').classList.remove('hidden');
 }
 
 function backToMainMenuFromLatihan() {
@@ -296,6 +529,7 @@ function startTahun3Silibus() {
 }
 
 function startPiawaianSilibus() {
+    resetLatihanInputUI();
     isPiawaianMode = true;
     isTahun2Mode = false;
     isTahun3Mode = false;
@@ -338,6 +572,7 @@ function backToSilibus() {
 }
 
 function backToMainMenu() {
+    resetLatihanInputUI();
     document.getElementById('level-page').classList.add('hidden');
     document.getElementById('tahun2-level-page').classList.add('hidden');
     document.getElementById('latihan-kefahaman-page').classList.add('hidden');
@@ -502,6 +737,7 @@ async function submitAllAnswers() {
 }
 
 function logout() {
+    resetLatihanInputUI();
     studentData = { name: '', email: '' };
     isLatihanKefahamanMode = false;
     document.getElementById('main-menu-page').classList.add('hidden');
@@ -530,6 +766,7 @@ function selectLevel(lvl) {
         return;
     }
 
+    resetLatihanInputUI();
     isTahun3Mode = true;
     isTahun2Mode = false;
     isPiawaianMode = false;
@@ -555,6 +792,7 @@ function selectTahun2Level(lvl) {
         return;
     }
 
+    resetLatihanInputUI();
     isTahun2Mode = true;
     isTahun3Mode = false;
     isPiawaianMode = false;
@@ -571,6 +809,7 @@ function selectTahun2Level(lvl) {
 }
 
 function loadQuestion() {
+    resetLatihanInputUI();
     let qData = currentLevelQuestions[currentQuestionIndex];
     
     let modeTitle = "";
@@ -773,6 +1012,7 @@ function closeHistoryPage() {
 }
 
 function closeModalAndReturn() {
+    resetLatihanInputUI();
     document.getElementById('result-modal').classList.add('hidden');
     document.getElementById('game-page').classList.add('hidden');
     
@@ -806,7 +1046,6 @@ function playWrongSound() {
 // ==========================================
 // BANK SOALAN DARJAH 3 (Level 1 hingga 20)
 // ==========================================
-
 const levelsQuestions = {
     1: [
         { q: "Apakah nilai digit bagi nombor 5 dalam nombor 4,582?", options: ["A) 5", "B) 50", "C) 500", "D) 5,000"], answer: "C) 500", explanation: "Digit 5 berada di tempat ratus (4,582), oleh itu nilai digitnya ialah 500." },
