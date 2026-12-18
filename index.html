@@ -57,7 +57,7 @@
         <div id="main-menu-page" class="hidden menu-main-wrapper">
             
             <!-- Butang Tebus Kredit - ATAS SEKALI -->
-            <button class="credit-btn-top" onclick="openCreditModal()">⭐ Tebus Kredit: <span id="credit-count">0</span></button>
+            <button type="button" class="credit-btn-top credit-btn" onclick="openCreditModal()">⭐ Tebus Kredit: <span id="credit-count">0</span></button>
 
             <!-- KOTAK NOTA ARAHAN PELAJAR -->
             <div style="background: rgba(255, 255, 255, 0.95); border: 2px dashed #4e54c8; padding: 12px 15px; border-radius: 15px; margin: 15px 0 10px 0; text-align: left; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-size: 13px; color: #333; line-height: 1.5;">
@@ -109,10 +109,13 @@
 
         <!-- 3.1.0 PAGE PEMILIHAN LEVEL LATIHAN & KEFAHAMAN (LEVEL 1 - 20) -->
         <div id="latihan-kefahaman-page" class="hidden form-card">
-            <h2>Latihan & Kefahaman (Level 1 - 20)</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                <h2 style="margin: 0;">Latihan & Kefahaman (Level 1 - 20)</h2>
+                <button type="button" class="credit-btn" onclick="openCreditModal()">⭐ Tebus Kredit: <span id="latihan-credit-count">0</span></button>
+            </div>
             <p>Pilih Level untuk mula menjawab (5 Kredit setiap level):</p>
             <div id="latihan-kefahaman-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; padding: 5px; margin-bottom: 15px;"></div>
-            <button class="monster-btn btn-blue" onclick="backToMainMenuFromLatihan()">⬅️ Kembali ke Menu Utama</button>
+            <button type="button" class="monster-btn btn-blue" onclick="backToMainMenuFromLatihan()">⬅️ Kembali ke Menu Utama</button>
         </div>
 
         <!-- 3.1 PAGE PEMILIHAN LEVEL (1 - 20) DARJAH 3 -->
@@ -216,8 +219,6 @@
             <button class="monster-btn btn-blue" onclick="closeHistoryPage()">⬅️ Kembali ke Menu Utama</button>
         </div>
 
-        <!-- 👇 TAMBAHKAN DUA HALAMAN BARU INI DI SINI 👇 -->
-
         <!-- 6. PAGE PILIHAN KATEGORI TAMBAH & TOLAK -->
         <div id="kategori-tambah-tolak-page" class="hidden form-card" style="text-align: left;">
             <div style="text-align: center; margin-bottom: 20px;">
@@ -225,7 +226,6 @@
                 <p style="font-size: 13px; color: #555;">Sila pilih jenis latihan bentuk lazim yang anda ingin selesaikan.</p>
             </div>
 
-            <!-- Kotak 1: Tanpa Mengumpul -->
             <div onclick="bukaHalamanSoalan('tanpa-mengumpul')" style="background: #f8f9fa; border: 2px solid #4e54c8; padding: 15px; border-radius: 12px; margin-bottom: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
                 <div>
                     <h3 style="color: #4e54c8; margin: 0 0 5px 0; font-size: 16px;">1. Bentuk Lazim Tambah (Tanpa Mengumpul Semula)</h3>
@@ -234,7 +234,6 @@
                 <span style="font-size: 20px;">➡️</span>
             </div>
 
-            <!-- Kotak 2: Mengumpul Semula -->
             <div onclick="bukaHalamanSoalan('mengumpul-semula')" style="background: #f8f9fa; border: 2px solid #4e54c8; padding: 15px; border-radius: 12px; margin-bottom: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
                 <div>
                     <h3 style="color: #4e54c8; margin: 0 0 5px 0; font-size: 16px;">2. Bentuk Lazim Tambah (Mengumpul Semula)</h3>
@@ -243,7 +242,6 @@
                 <span style="font-size: 20px;">➡️</span>
             </div>
 
-            <!-- Kotak 3: Tolak Tanpa Pinjaman -->
             <div onclick="bukaHalamanSoalan('tanpa-pinjaman')" style="background: #f8f9fa; border: 2px solid #4e54c8; padding: 15px; border-radius: 12px; margin-bottom: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
                 <div>
                     <h3 style="color: #4e54c8; margin: 0 0 5px 0; font-size: 16px;">3. Bentuk Lazim Tolak (Tanpa Pinjaman)</h3>
@@ -252,7 +250,6 @@
                 <span style="font-size: 20px;">➡️</span>
             </div>
 
-            <!-- Kotak 4: Tolak Pinjaman Bersiri -->
             <div onclick="bukaHalamanSoalan('pinjaman-bersiri')" style="background: #f8f9fa; border: 2px solid #4e54c8; padding: 15px; border-radius: 12px; margin-bottom: 20px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;">
                 <div>
                     <h3 style="color: #4e54c8; margin: 0 0 5px 0; font-size: 16px;">4. Bentuk Lazim Tolak (Pinjaman Bersiri)</h3>
@@ -264,23 +261,20 @@
             <button class="monster-btn btn-blue" onclick="backToMainMenuFromKategori()">⬅️ Kembali ke Menu Utama</button>
         </div>
 
-                <!-- 7. PAGE PAPARAN 5 SOALAN DALAM 1 HALAMAN MENGIKUT KATEGORI -->
+        <!-- 7. PAGE PAPARAN 5 SOALAN DALAM 1 HALAMAN MENGIKUT KATEGORI -->
         <div id="single-category-page" class="hidden form-card" style="text-align: left;">
             <div style="text-align: center; margin-bottom: 15px;">
                 <h2 id="category-title" style="color: #4e54c8; margin-bottom: 5px; font-size: 20px;">Kategori Soalan</h2>
                 <p style="font-size: 13px; color: #555;">Rujuk gambar di bawah, isi jawapan, snap jalan kerja, dan hantar.</p>
             </div>
 
-            <!-- Gambar Contoh Rujukan Bentuk Lazim -->
             <div style="background: #f8f9fa; padding: 12px; border-radius: 10px; margin-bottom: 15px; border: 2px dashed #4e54c8; text-align: center;">
                 <p style="font-weight: bold; color: #333; margin-bottom: 8px; font-size: 13px;">📌 Rujukan Bentuk Lazim:</p>
                 <img id="category-guide-img" src="" alt="Panduan Bentuk Lazim" style="max-width: 100%; max-height: 160px; object-fit: contain; border-radius: 8px; border: 1px solid #ccc;">
             </div>
 
-            <!-- Senarai 5 Soalan -->
             <div id="category-questions-list"></div>
 
-            <!-- BUTANG HANTAR JAWAPAN & KEMBALI -->
             <div style="margin-top: 25px; display: flex; flex-direction: column; gap: 10px;">
                 <button onclick="submitAllAnswers()" class="monster-btn btn-green" style="background-color: #2ed573; color: white; border: none; padding: 12px 20px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%;">
                     🚀 Hantar Semua Jawapan & Jalan Kerja
@@ -290,10 +284,8 @@
                 </button>
             </div>
         </div>
-        <!-- 👆 TAMAT BAHAGIAN TAMBAHAN 👆 -->
 
     </div> <!-- Penutup bagi div class="container" -->
-
 
     <!-- MODAL POPUP KEPUTUSAN -->
     <div id="result-modal" class="modal hidden">
@@ -302,6 +294,19 @@
             <p>Anda telah selesai menjawab latihan untuk level ini.</p>
             <div id="modal-results-list"></div>
             <button class="monster-btn btn-blue" onclick="closeModalAndReturn()" style="margin-top: 15px;">Pilih Level Lain</button>
+        </div>
+    </div>
+
+    <!-- MODAL REKOD TEBUS KREDIT -->
+    <div id="credit-history-modal" class="modal hidden" onclick="if(event.target === this) closeCreditModal()">
+        <div class="modal-content" style="text-align: left; max-width: 420px; width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h2 style="margin: 0; font-size: 20px;">⭐ Rekod Kredit Saya</h2>
+                <button type="button" onclick="closeCreditModal()" style="border: none; background: #eee; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-weight: 700;">✕</button>
+            </div>
+            <p style="margin: 0 0 10px; font-weight: 700;">Jumlah Kredit: <span id="modal-credit-total">0</span> Kredit</p>
+            <div id="credit-history-list" style="max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;"></div>
+            <button type="button" class="monster-btn btn-blue" style="width: 100%;" onclick="closeCreditModal()">Tutup</button>
         </div>
     </div>
 
