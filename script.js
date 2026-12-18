@@ -43,14 +43,70 @@ function showMainMenu() {
     document.getElementById('game-page').classList.add('hidden');
     document.getElementById('history-page').classList.add('hidden');
     document.getElementById('silibus-page').classList.add('hidden');
+    document.getElementById('latihan-kefahaman-page').classList.add('hidden');
     
     document.getElementById('main-menu-page').classList.remove('hidden');
     document.body.classList.add('menu-active-bg');
 }
 
-// ---> 1. KOD DIUBAH DI SINI: Butang Latihan & Kefahaman dikosongkan (Akan Datang)
+// ---> 1. KOD DIUBAH DI SINI: Buka senarai Level 1-20 dengan 5 Kredit di penghujung kotak <---
 function showLevelSelection() {
-    alert("🚀 Modul Latihan & Kefahaman akan datang!");
+    if (!studentData.name) {
+        alert("⚠️ Sila log masuk terlebih dahulu!");
+        logout();
+        return;
+    }
+
+    document.getElementById('main-menu-page').classList.add('hidden');
+    document.getElementById('latihan-kefahaman-page').classList.remove('hidden');
+
+    const levelTitles = {
+        1: "Nilai Nombor",
+        2: "Tertib & Banding",
+        3: "Tambah (Tanpa Mengumpul Semula)",
+        4: "Operasi Tambah hingga 10,000",
+        5: "Operasi Tolak hingga 10,000",
+        6: "Operasi Bergabung Tambah & Tolak",
+        7: "Menentukan Nilai Anu",
+        8: "Darab Sifir Asas & Gandaan 10",
+        9: "Darab Nombor dengan Satu Digit",
+        10: "Bahagi Asas & Baki",
+        11: "Bahagi Nombor Besar dengan Satu Digit",
+        12: "Pecahan Wajar & Pecahan Setara",
+        13: "Perpuluhan hingga Dua Tempat Perpuluhan",
+        14: "Tambah & Tolak Wang",
+        15: "Darab & Bahagi Wang",
+        16: "Masa & Waktu (Jam & Minit)",
+        17: "Masa & Waktu (Tempoh & Kalendar)",
+        18: "Ukuran Panjang",
+        19: "Jisim (Berat)",
+        20: "Isi Padu Cecair"
+    };
+
+    let list = document.getElementById('latihan-kefahaman-list');
+    list.innerHTML = '';
+
+    for (let lvl = 1; lvl <= 20; lvl++) {
+        let row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'level-btn';
+        row.setAttribute('onclick', `openLatihanKefahamanLevel(${lvl})`);
+        row.style.cssText = "display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 10px 12px;";
+        row.innerHTML = `
+            <span>Level ${lvl}: ${levelTitles[lvl] || ''}</span>
+            <span style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap;">5 Kredit</span>
+        `;
+        list.appendChild(row);
+    }
+}
+
+function openLatihanKefahamanLevel(lvl) {
+    alert(`Level ${lvl} (5 Kredit) — sedia untuk soalan.`);
+}
+
+function backToMainMenuFromLatihan() {
+    document.getElementById('latihan-kefahaman-page').classList.add('hidden');
+    document.getElementById('main-menu-page').classList.remove('hidden');
 }
 
 // ---> 2. KOD BARU DITAMBAH DI SINI: Untuk menyokong Silibus Tahun 3
@@ -75,10 +131,11 @@ function startTahun3Silibus() {
 function startPiawaianSilibus() {
     isPiawaianMode = true;
     isTahun2Mode = false;
+    isTahun3Mode = false;
     currentLevelQuestions = piawaianQuestions; // Bank soalan di bawah
     currentLevel = 1;
     currentQuestionIndex = 0;
-    score = 0;
+    scoreCount = 0;
     
     // Sembunyikan menu utama, buka paparan kuiz (game-page)
     document.getElementById('main-menu-page').classList.add('hidden');
@@ -86,6 +143,7 @@ function startPiawaianSilibus() {
     
     loadQuestion();
 }
+
 function showSilibusPage() {
     document.getElementById('main-menu-page').classList.add('hidden');
     document.getElementById('silibus-page').classList.remove('hidden');
@@ -98,10 +156,15 @@ function startTahun2Silibus() {
         return;
     }
 
+    isTahun2Mode = true;
+    isTahun3Mode = false;
+    isPiawaianMode = false;
+
     // Paparkan pilihan level Tahun 2
     document.getElementById('silibus-page').classList.add('hidden');
     document.getElementById('tahun2-level-page').classList.remove('hidden');
 }
+
 function backToSilibus() {
     document.getElementById('tahun2-level-page').classList.add('hidden');
     document.getElementById('silibus-page').classList.remove('hidden');
@@ -110,6 +173,7 @@ function backToSilibus() {
 function backToMainMenu() {
     document.getElementById('level-page').classList.add('hidden');
     document.getElementById('tahun2-level-page').classList.add('hidden');
+    document.getElementById('latihan-kefahaman-page').classList.add('hidden');
     document.getElementById('game-page').classList.add('hidden');
     document.getElementById('history-page').classList.add('hidden');
     document.getElementById('silibus-page').classList.add('hidden');
