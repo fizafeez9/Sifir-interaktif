@@ -5,7 +5,131 @@ let currentLevelQuestions = [];
 let scoreCount = 0;
 let isTahun2Mode = false; // Penanda untuk kenal sama ada mod Tahun 2 atau Darjah 3
 let isPiawaianMode = false;
+let isLatihanKefahamanMode = false;
 let currentPiawaianLevel = 1; // Kalau nak bahagikan kepada Bahagian A, B, C
+
+// ==========================================
+// SISTEM KREDIT & LOCK LEVEL (LOCALSTORAGE)
+// ==========================================
+
+function getCreditStorageKey() {
+    const id = (studentData && studentData.email) ? studentData.email.toLowerCase() : 'guest';
+    return `credit_records_v1_${id}`;
+}
+
+function loadCreditState() {
+    try {
+        const raw = localStorage.getItem(getCreditStorageKey());
+        if (!raw) return { total: 0, logs: [], completedLevels: [] };
+        const parsed = JSON.parse(raw);
+        const logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+        const completedLevels = Array.isArray(parsed.completedLevels)
+            ? parsed.completedLevels
+            : logs.map(item => Number(item.level)).filter(Boolean);
+
+        return {
+            total: Number(parsed.total) || 0,
+            logs,
+            completedLevels: [...new Set(completedLevels)]
+        };
+    } catch (e) {
+        return { total: 0, logs: [], completedLevels: [] };
+    }
+}
+
+function saveCreditState(state) {
+    localStorage.setItem(getCreditStorageKey(), JSON.stringify(state));
+}
+
+function isLevelCompleted(lvl) {
+    const state = loadCreditState();
+    return state.completedLevels.includes(Number(lvl)) ||
+        state.logs.some(item => Number(item.level) === Number(lvl) && Number(item.credit) === 5);
+}
+
+function syncCreditUI() {
+    const state = loadCreditState();
+    const latihanSpan = document.getElementById('latihan-credit-count');
+    if (latihanSpan) latihanSpan.innerText = state.total;
+
+    const menuCreditSpan = document.getElementById('credit-count');
+    if (menuCreditSpan) {
+        menuCreditSpan.innerText = state.total;
+    } else {
+        const menuCreditBtn = document.querySelector('.credit-btn[onclick="openCreditModal()"]');
+        if (menuCreditBtn && !menuCreditBtn.closest('#latihan-kefahaman-page')) {
+            menuCreditBtn.innerHTML = `⭐ Tebus Kredit: ${state.total}`;
+        }
+    }
+
+    const modalTotal = document.getElementById('modal-credit-total');
+    if (modalTotal) modalTotal.innerText = state.total;
+}
+
+function completeLatihanLevel(lvl, score, totalQuestions = 5, questionRangeText = 'Soalan 1 - 5') {
+    if (totalQuestions < 5) return;
+
+    const state = loadCreditState();
+    const lvlNum = Number(lvl);
+    const alreadyClaimed = state.completedLevels.includes(lvlNum) ||
+        state.logs.some(item => Number(item.level) === lvlNum && Number(item.credit) === 5);
+
+    if (alreadyClaimed) {
+        syncCreditUI();
+        return;
+    }
+
+    const earned = 5;
+    state.total += earned;
+    state.completedLevels.push(lvlNum);
+    state.logs.unshift({
+        level: lvlNum,
+        credit: earned,
+        score: `${score}/${totalQuestions}`,
+        source: `Latihan & Kefahaman — Level ${lvlNum} (${questionRangeText})`,
+        time: new Date().toLocaleString('ms-MY')
+    });
+
+    saveCreditState(state);
+    syncCreditUI();
+
+    const page = document.getElementById('latihan-kefahaman-page');
+    if (page && !page.classList.contains('hidden')) {
+        showLevelSelection();
+    }
+}
+
+function openCreditModal() {
+    const state = loadCreditState();
+    const modal = document.getElementById('credit-history-modal');
+    const list = document.getElementById('credit-history-list');
+    const totalEl = document.getElementById('modal-credit-total');
+
+    if (totalEl) totalEl.innerText = state.total;
+    if (list) {
+        list.innerHTML = '';
+        if (state.logs.length === 0) {
+            list.innerHTML = '<div style="padding:12px;background:#f8f9fa;border-radius:10px;color:#666;font-size:13px;">Belum ada kredit diperoleh. Habiskan 5 soalan dalam mana-mana level untuk dapat 5 kredit.</div>';
+        } else {
+            state.logs.forEach(item => {
+                const row = document.createElement('div');
+                row.style.cssText = 'background:#f8f9fa;border-left:4px solid #4e54c8;padding:10px 12px;border-radius:8px;font-size:13px;';
+                row.innerHTML = `
+                    <div style="font-weight:700;color:#222;">+${item.credit} Kredit — ${item.source}</div>
+                    <div style="color:#555;margin-top:2px;">Skor: ${item.score} • ${item.time}</div>
+                `;
+                list.appendChild(row);
+            });
+        }
+    }
+
+    if (modal) modal.classList.remove('hidden');
+}
+
+function closeCreditModal() {
+    const modal = document.getElementById('credit-history-modal');
+    if (modal) modal.classList.add('hidden');
+}
 
 // ==========================================
 // FUNGSI NAVIGASI HALAMAN (DIKEMASKINI)
@@ -47,9 +171,10 @@ function showMainMenu() {
     
     document.getElementById('main-menu-page').classList.remove('hidden');
     document.body.classList.add('menu-active-bg');
+    syncCreditUI();
 }
 
-// ---> 1. KOD DIUBAH DI SINI: Buka senarai Level 1-20 dengan 5 Kredit di penghujung kotak <---
+// ---> 1. KOD DIUBAH DI SINI: Buka senarai Level 1-20 dengan 5 Kredit & lock level selesai <---
 function showLevelSelection() {
     if (!studentData.name) {
         alert("⚠️ Sila log masuk terlebih dahulu!");
@@ -59,6 +184,7 @@ function showLevelSelection() {
 
     document.getElementById('main-menu-page').classList.add('hidden');
     document.getElementById('latihan-kefahaman-page').classList.remove('hidden');
+    syncCreditUI();
 
     const levelTitles = {
         1: "Nilai Nombor",
@@ -87,26 +213,67 @@ function showLevelSelection() {
     list.innerHTML = '';
 
     for (let lvl = 1; lvl <= 20; lvl++) {
+        const locked = isLevelCompleted(lvl);
         let row = document.createElement('button');
         row.type = 'button';
         row.className = 'level-btn';
-        row.setAttribute('onclick', `openLatihanKefahamanLevel(${lvl})`);
-        row.style.cssText = "display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 10px 12px;";
-        row.innerHTML = `
-            <span>Level ${lvl}: ${levelTitles[lvl] || ''}</span>
-            <span style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap;">5 Kredit</span>
-        `;
+        row.disabled = locked;
+
+        if (locked) {
+            row.style.cssText = "display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 10px 12px; opacity: 0.72; cursor: not-allowed; background: #e9ecef; border-color: #adb5bd;";
+            row.innerHTML = `
+                <span>Level ${lvl}: ${levelTitles[lvl] || ''}</span>
+                <span style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap;">🔒 Selesai (5 Kredit)</span>
+            `;
+        } else {
+            row.setAttribute('onclick', `openLatihanKefahamanLevel(${lvl})`);
+            row.style.cssText = "display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 10px 12px;";
+            row.innerHTML = `
+                <span>Level ${lvl}: ${levelTitles[lvl] || ''}</span>
+                <span style="background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap;">5 Kredit</span>
+            `;
+        }
         list.appendChild(row);
     }
 }
 
 function openLatihanKefahamanLevel(lvl) {
-    alert(`Level ${lvl} (5 Kredit) — sedia untuk soalan.`);
+    if (isLevelCompleted(lvl)) {
+        alert(`🔒 Level ${lvl} sudah selesai dan 5 kredit telah direkodkan. Tidak boleh dijawab semula.`);
+        return;
+    }
+
+    const basePool = (typeof levelsQuestions !== 'undefined' && levelsQuestions[lvl])
+        ? levelsQuestions[lvl]
+        : (typeof levelsQuestions !== 'undefined' ? levelsQuestions[1] : []);
+
+    const fiveQuestions = basePool.slice(0, 5);
+    if (!fiveQuestions.length) {
+        alert(`Level ${lvl} (5 Kredit) — tiada bank soalan dijumpai.`);
+        return;
+    }
+
+    isLatihanKefahamanMode = true;
+    isPiawaianMode = false;
+    isTahun2Mode = false;
+    isTahun3Mode = false;
+
+    currentLevel = lvl;
+    currentQuestionIndex = 0;
+    scoreCount = 0;
+    currentLevelQuestions = fiveQuestions;
+
+    document.getElementById('latihan-kefahaman-page').classList.add('hidden');
+    document.getElementById('main-menu-page').classList.add('hidden');
+    document.getElementById('game-page').classList.remove('hidden');
+
+    loadQuestion();
 }
 
 function backToMainMenuFromLatihan() {
     document.getElementById('latihan-kefahaman-page').classList.add('hidden');
     document.getElementById('main-menu-page').classList.remove('hidden');
+    syncCreditUI();
 }
 
 // ---> 2. KOD BARU DITAMBAH DI SINI: Untuk menyokong Silibus Tahun 3
@@ -122,22 +289,22 @@ function startTahun3Silibus() {
     isTahun3Mode = true;
     isTahun2Mode = false;
     isPiawaianMode = false;
+    isLatihanKefahamanMode = false;
     
-    // Paparkan pilihan level bagi Tahun 3 (menggunakan levelsQuestions asal)
     document.getElementById('silibus-page').classList.add('hidden');
-    document.getElementById('level-page').classList.remove('hidden'); // Papar senarai level (1-20) untuk Tahun 3
+    document.getElementById('level-page').classList.remove('hidden');
 }
 
 function startPiawaianSilibus() {
     isPiawaianMode = true;
     isTahun2Mode = false;
     isTahun3Mode = false;
-    currentLevelQuestions = piawaianQuestions; // Bank soalan di bawah
+    isLatihanKefahamanMode = false;
+    currentLevelQuestions = piawaianQuestions;
     currentLevel = 1;
     currentQuestionIndex = 0;
     scoreCount = 0;
     
-    // Sembunyikan menu utama, buka paparan kuiz (game-page)
     document.getElementById('main-menu-page').classList.add('hidden');
     document.getElementById('game-page').classList.remove('hidden');
     
@@ -159,8 +326,8 @@ function startTahun2Silibus() {
     isTahun2Mode = true;
     isTahun3Mode = false;
     isPiawaianMode = false;
+    isLatihanKefahamanMode = false;
 
-    // Paparkan pilihan level Tahun 2
     document.getElementById('silibus-page').classList.add('hidden');
     document.getElementById('tahun2-level-page').classList.remove('hidden');
 }
@@ -178,6 +345,7 @@ function backToMainMenu() {
     document.getElementById('history-page').classList.add('hidden');
     document.getElementById('silibus-page').classList.add('hidden');
     document.getElementById('main-menu-page').classList.remove('hidden');
+    syncCreditUI();
 }
 
 // ==========================================
@@ -255,10 +423,8 @@ async function handleLogin(e) {
     }
 }
 
-// Fungsi untuk memproses gambar yang disnap pelajar menjadi Base64 & simpan ke Firestore
-let studentWorkingPhotos = {}; // Simpan sementara imej yang disnap
+let studentWorkingPhotos = {};
 
-// Fungsi mengecilkan saiz imej secara automatik sebelum disimpan
 function compressAndStorePhoto(event, questionId) {
     let file = event.target.files[0];
     if (!file) return;
@@ -301,7 +467,6 @@ function compressAndStorePhoto(event, questionId) {
     reader.readAsDataURL(file);
 }
 
-// Fungsi hantar semua jawapan & gambar serentak apabila tekan butang hantar
 async function submitAllAnswers() {
     let studentName = studentData.name || localStorage.getItem('currentStudentName') || 'Pelajar';
     let categoryTitle = document.getElementById('category-title').innerText;
@@ -338,9 +503,11 @@ async function submitAllAnswers() {
 
 function logout() {
     studentData = { name: '', email: '' };
+    isLatihanKefahamanMode = false;
     document.getElementById('main-menu-page').classList.add('hidden');
     document.getElementById('level-page').classList.add('hidden');
     document.getElementById('tahun2-level-page').classList.add('hidden');
+    document.getElementById('latihan-kefahaman-page').classList.add('hidden');
     document.getElementById('game-page').classList.add('hidden');
     document.getElementById('history-page').classList.add('hidden');
     document.getElementById('silibus-page').classList.add('hidden');
@@ -363,10 +530,10 @@ function selectLevel(lvl) {
         return;
     }
 
-    // ---> KOD DIUBAH DI SINI (Tetapkan mod Tahun 3 aktif)
     isTahun3Mode = true;
     isTahun2Mode = false;
     isPiawaianMode = false;
+    isLatihanKefahamanMode = false;
     
     currentLevel = lvl;
     currentQuestionIndex = 0;
@@ -375,7 +542,7 @@ function selectLevel(lvl) {
 
     document.getElementById('main-menu-page').classList.add('hidden');
     document.getElementById('level-page').classList.add('hidden');
-    document.getElementById('silibus-page').classList.add('hidden'); // Tambah baris ini supaya page sililibus tertutup kemas
+    document.getElementById('silibus-page').classList.add('hidden');
     document.getElementById('game-page').classList.remove('hidden');
     
     loadQuestion();
@@ -389,6 +556,9 @@ function selectTahun2Level(lvl) {
     }
 
     isTahun2Mode = true;
+    isTahun3Mode = false;
+    isPiawaianMode = false;
+    isLatihanKefahamanMode = false;
     currentLevel = lvl;
     currentQuestionIndex = 0;
     scoreCount = 0;
@@ -406,6 +576,8 @@ function loadQuestion() {
     let modeTitle = "";
     if (typeof isPiawaianMode !== 'undefined' && isPiawaianMode) {
         modeTitle = `Kenalpasti Unit Piawaian`;
+    } else if (isLatihanKefahamanMode) {
+        modeTitle = `Latihan & Kefahaman - Level ${currentLevel}`;
     } else if (isTahun2Mode) {
         modeTitle = `Tahun 2 - Level ${currentLevel}`;
     } else if (isTahun3Mode) {
@@ -478,11 +650,23 @@ function nextQuestion() {
 
 function showLevelResultModal() {
     let modalList = document.getElementById('modal-results-list');
-    let levelPrefix = isTahun2Mode ? `Tahun 2 (Lvl ${currentLevel})` : `Level ${currentLevel}`;
+    let levelPrefix = isLatihanKefahamanMode
+        ? `Latihan & Kefahaman (Lvl ${currentLevel})`
+        : (isTahun2Mode ? `Tahun 2 (Lvl ${currentLevel})` : `Level ${currentLevel}`);
+
+    let bonusNote = '';
+    if (isLatihanKefahamanMode && currentLevelQuestions.length === 5) {
+        const wasLocked = isLevelCompleted(currentLevel);
+        completeLatihanLevel(currentLevel, scoreCount, 5, 'Soalan 1 - 5');
+        bonusNote = wasLocked
+            ? '<p style="color:#555;font-size:13px;">🔒 Level ini sudah direkodkan sebelum ini.</p>'
+            : '<p style="color:#155724;font-weight:700;font-size:14px;">⭐ +5 Kredit telah ditambah & Level ' + currentLevel + ' dikunci!</p>';
+    }
     
     modalList.innerHTML = `
         <p style="font-size: 16px; margin: 10px 0;">Pencapaian anda untuk <strong>${levelPrefix}</strong>:</p>
         <h3 style="color: #4e54c8; font-size: 24px;">Skor: ${scoreCount} / ${currentLevelQuestions.length}</h3>
+        ${bonusNote}
     `;
 
     saveStudentHistory(levelPrefix, `Skor: ${scoreCount}/${currentLevelQuestions.length}`);
@@ -523,11 +707,9 @@ async function showHistoryModal() {
     try {
         let studentName = studentData.name || localStorage.getItem('currentStudentName') || 'Pelajar';
 
-        // 1. Ambil sejarah kuiz biasa
         const qHistory = window.query(window.collection(window.db, "history"), window.where("email", "==", studentData.email));
         const historySnapshot = await window.getDocs(qHistory);
 
-        // 2. Ambil rekod jalan kerja tambah (berdasarkan nama pelajar)
         const qJalanKerja = window.query(window.collection(window.db, "rekod_jalan_kerja"), window.where("namaPelajar", "==", studentName));
         const jalanKerjaSnapshot = await window.getDocs(qJalanKerja);
 
@@ -541,7 +723,6 @@ async function showHistoryModal() {
 
         let combinedData = [];
 
-        // Masukkan data kuiz biasa
         historySnapshot.forEach((doc) => {
             let data = doc.data();
             combinedData.push({
@@ -554,7 +735,6 @@ async function showHistoryModal() {
             });
         });
 
-        // Masukkan data jalan kerja bentuk lazim (beserta paparan gambar)
         jalanKerjaSnapshot.forEach((doc) => {
             let data = doc.data();
             let imgTag = data.gambarJalanKerja ? `<br><img src="${data.gambarJalanKerja}" alt="Jalan Kerja" style="max-width: 100px; max-height: 100px; margin-top: 5px; border-radius: 6px; border: 1px solid #ccc;">` : '';
@@ -571,10 +751,8 @@ async function showHistoryModal() {
             });
         });
 
-        // Susun ikut masa terkini ke terlama
         combinedData.sort((a, b) => b.timestamp - a.timestamp);
 
-        // Paparkan ke dalam senarai
         combinedData.forEach((item) => {
             let itemDiv = document.createElement('div');
             itemDiv.style.cssText = "background: #f8f9fa; border-left: 5px solid #4e54c8; padding: 12px 15px; margin-bottom: 10px; border-radius: 8px; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);";
@@ -591,21 +769,22 @@ async function showHistoryModal() {
 function closeHistoryPage() {
     document.getElementById('history-page').classList.add('hidden');
     document.getElementById('main-menu-page').classList.remove('hidden');
+    syncCreditUI();
 }
 
 function closeModalAndReturn() {
     document.getElementById('result-modal').classList.add('hidden');
     document.getElementById('game-page').classList.add('hidden');
     
-    if (isTahun2Mode) {
+    if (isLatihanKefahamanMode) {
+        isLatihanKefahamanMode = false;
+        showLevelSelection();
+    } else if (isTahun2Mode) {
         document.getElementById('tahun2-level-page').classList.remove('hidden');
     } else {
         document.getElementById('level-page').classList.remove('hidden');
     }
-}
-
-function openCreditModal() {
-    alert("⭐ Pautan Tebus Kredit akan datang!");
+    syncCreditUI();
 }
 
 function playCorrectSound() {
