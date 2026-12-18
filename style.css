@@ -258,3 +258,12 @@ body.menu-active-bg {
 #credit-history-modal .modal-content {
     max-width: 420px;
 }
+
+/* Gaya Kotak Isi Jawapan Latihan & Kefahaman */
+.latihan-q-card {
+    background: #f8f9fa;
+    border: 2px solid #d1d8e0;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
