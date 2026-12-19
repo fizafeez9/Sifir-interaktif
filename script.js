@@ -152,7 +152,7 @@ const latihanKefahamanQuestions = {
         { q: "4. Kira: 750 ml + 450 ml =", answers: ["1200 ml", "1,200 ml", "1200", "1,200"] },
         { q: "5. Kira: 3 l - 1 l 250 ml =", answers: ["1 l 750 ml"] }
     ]
-}; //[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)
+};
 
 function normalizeAnswerText(val) {
     return String(val || '')
@@ -169,8 +169,6 @@ function escapeHtml(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 }
-
-function resetLatihanInputUI() {
 
 function resetLatihanInputUI() {
     const inputWrap = document.getElementById('latihan-input-container');
