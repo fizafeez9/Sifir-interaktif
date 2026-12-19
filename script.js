@@ -162,6 +162,16 @@ function normalizeAnswerText(val) {
         .trim();
 }
 
+function escapeHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function resetLatihanInputUI() {
+
 function resetLatihanInputUI() {
     const inputWrap = document.getElementById('latihan-input-container');
     if (inputWrap) {
@@ -472,12 +482,15 @@ function submitLatihanKefahamanAnswers(lvl) {
         const normAns = normalizeAnswerText(rawAns);
         const accepted = (item.answers || []).map(normalizeAnswerText);
         const isRight = normAns !== '' && accepted.includes(normAns);
+        const sampleAns = (item.answers && item.answers[0]) ? item.answers[0] : '-';
+        const expText = item.exp || `Jawapan tepat: ${sampleAns}.`;
 
         if (isRight) correctCount++;
 
         reviewHtml.push(`
-            <div style="text-align:left;font-size:13px;padding:6px 8px;margin-bottom:6px;border-radius:8px;background:${isRight ? '#e8f5e9' : '#ffebee'};">
-                <div><strong>S${idx + 1}:</strong> Jawapan anda: <em>${rawAns || '-'}</em> ${isRight ? '✅' : '❌'}</div>
+            <div style="text-align:left;font-size:13px;padding:8px 10px;margin-bottom:8px;border-radius:8px;background:${isRight ? '#e8f5e9' : '#ffebee'};">
+                <div><strong>S${idx + 1}:</strong> Jawapan anda: <em>${escapeHtml(rawAns) || '-'}</em> ${isRight ? '✅' : '❌'}</div>
+                <div style="color:#333;margin-top:4px;">💡 <strong>Penerangan:</strong> ${expText}</div>
             </div>
         `);
     });
@@ -485,21 +498,26 @@ function submitLatihanKefahamanAnswers(lvl) {
     scoreCount = correctCount;
 
     const wasLocked = isLevelCompleted(lvl);
-    completeLatihanLevel(lvl, scoreCount, questions.length, 'Soalan 1 - 5');
+    if (!wasLocked) {
+        completeLatihanLevel(lvl, scoreCount, questions.length, 'Soalan 1 - 5');
+    }
 
     const modalList = document.getElementById('modal-results-list');
     const lockMsg = wasLocked
-        ? '<p style="color:#555;font-size:13px;">🔒 Level ini sudah dikunci sebelum ini.</p>'
+        ? '<p style="color:#555;font-size:13px;">🔄 Mod ulangkaji — kredit tidak ditambah semula.</p>'
         : `<p style="color:#155724;font-weight:700;font-size:14px;">⭐ +5 Kredit ditambah & Level ${lvl} telah dikunci!</p>`;
 
     modalList.innerHTML = `
         <p style="font-size:16px;margin:10px 0;">Keputusan <strong>Latihan & Kefahaman (Level ${lvl})</strong>:</p>
         <h3 style="color:#4e54c8;font-size:24px;">Skor: ${scoreCount} / ${questions.length}</h3>
         ${lockMsg}
-        <div style="max-height:170px;overflow-y:auto;margin-top:8px;">${reviewHtml.join('')}</div>
+        <div style="max-height:220px;overflow-y:auto;margin-top:8px;">${reviewHtml.join('')}</div>
     `;
 
-    saveStudentHistory(`Latihan & Kefahaman (Lvl ${lvl})`, `Skor: ${scoreCount}/${questions.length}`);
+    saveStudentHistory(
+        `Latihan & Kefahaman (Lvl ${lvl})${wasLocked ? ' [Ulang]' : ''}`,
+        `Skor: ${scoreCount}/${questions.length}`
+    );
     document.getElementById('result-modal').classList.remove('hidden');
 }
 
@@ -659,6 +677,7 @@ async function handleLogin(e) {
 }
 
 let studentWorkingPhotos = {};
+let currentKategoriKey = null;
 
 function compressAndStorePhoto(event, questionId) {
     let file = event.target.files[0];
@@ -700,40 +719,6 @@ function compressAndStorePhoto(event, questionId) {
         img.src = uploadEvent.target.result;
     };
     reader.readAsDataURL(file);
-}
-
-async function submitAllAnswers() {
-    let studentName = studentData.name || localStorage.getItem('currentStudentName') || 'Pelajar';
-    let categoryTitle = document.getElementById('category-title').innerText;
-
-    alert("⏳ Sedang menghantar jawapan dan jalan kerja ke pangkalan data...");
-
-    try {
-        let activeQuestions = bankSoalanTambah[Object.keys(bankSoalanTambah).find(key => bankSoalanTambah[key].title === categoryTitle)]?.questions || [];
-
-        for (let item of activeQuestions) {
-            let inputField = document.getElementById(`ans-${item.id}`);
-            let userAnswer = inputField ? inputField.value.trim() : "";
-            let photoBase64 = studentWorkingPhotos[item.id] || "";
-
-            await window.addDoc(window.collection(window.db, "rekod_jalan_kerja"), {
-                namaPelajar: studentName,
-                kategori: categoryTitle,
-                soalanId: item.id,
-                soalanTeks: item.q,
-                jawapanPelajar: userAnswer,
-                jawapanSebenar: item.answer,
-                gambarJalanKerja: photoBase64,
-                tarikhMasa: new Date().toLocaleString()
-            });
-        }
-
-        alert("🎉 Tahniah! Semua jawapan dan jalan kerja anda berjaya dihantar.");
-        backToKategoriMenu();
-    } catch (error) {
-        console.error("Ralat menghantar:", error);
-        alert("❌ Gagal menghantar data. Sila semak sambungan internet anda.");
-    }
 }
 
 function logout() {
@@ -977,14 +962,17 @@ async function showHistoryModal() {
         jalanKerjaSnapshot.forEach((doc) => {
             let data = doc.data();
             let imgTag = data.gambarJalanKerja ? `<br><img src="${data.gambarJalanKerja}" alt="Jalan Kerja" style="max-width: 100px; max-height: 100px; margin-top: 5px; border-radius: 6px; border: 1px solid #ccc;">` : '';
+            let parsedTime = typeof data.timestamp === 'number'
+                ? data.timestamp
+                : (new Date(data.tarikhMasa).getTime() || 0);
             
             combinedData.push({
-                timestamp: new Date(data.tarikhMasa).getTime() || 0,
+                timestamp: parsedTime,
                 htmlContent: `
-                    <strong>🗓️ ${data.tarikhMasa}</strong><br>
-                    <span style="color: #4e54c8; font-weight: bold;">📝 ${data.kategori}</span><br>
-                    <span style="color: #333;">Soalan ${data.soalanId}: ${data.soalanTeks || ''}</span><br>
-                    <span style="color: #009432; font-weight: bold;">Jawapan: ${data.jawapanPelajar || '-'} (Sebenar: ${data.jawapanSebenar})</span><br>
+                    <strong>🗓️ ${escapeHtml(data.tarikhMasa)}</strong><br>
+                    <span style="color: #4e54c8; font-weight: bold;">📝 ${escapeHtml(data.kategori)}</span><br>
+                    <span style="color: #333;">Soalan ${escapeHtml(data.soalanId)}: ${escapeHtml(data.soalanTeks || '')}</span><br>
+                    <span style="color: #009432; font-weight: bold;">Jawapan: ${escapeHtml(data.jawapanPelajar || '-')} (Sebenar: ${escapeHtml(data.jawapanSebenar)})</span><br>
                     <span style="font-size: 12px; color: #555;">📸 Jalan Kerja Buku:</span>${imgTag}
                 `
             });
@@ -1253,19 +1241,47 @@ const levelsQuestions = {
     ]
 };
 
-// Penjana automatik untuk Level 18 hingga 20 (Darjah 3)
-for (let i = 18; i <= 20; i++) {
-    levelsQuestions[i] = [];
-    for (let j = 1; j <= 10; j++) {
-        levelsQuestions[i].push({
-            q: `Soalan ${j} untuk Level ${i}: Selesaikan soalan silibus Matematik Darjah 3 ini dengan betul.`,
-            options: ["A) Jawapan A", "B) Jawapan B", "C) Jawapan C", "D) Jawapan D"],
-            answer: "A) Jawapan A",
-            explanation: `Ini adalah penerangan jawapan bagi soalan ${j} dalam Level ${i}.`
-        });
-    }
-}
+// ==========================================
+// LEVEL 18–20 DARJAH 3 (SOALAN SEBENAR)
+// ==========================================
+levelsQuestions[18] = [
+    { q: "Tukarkan 3 m kepada sentimeter (cm).", options: ["A) 30 cm", "B) 300 cm", "C) 3,000 cm", "D) 3 cm"], answer: "B) 300 cm", explanation: "1 m = 100 cm, maka 3 m = 3 × 100 = 300 cm." },
+    { q: "Tukarkan 450 cm kepada meter dan sentimeter.", options: ["A) 4 m 5 cm", "B) 45 m 0 cm", "C) 4 m 50 cm", "D) 5 m 40 cm"], answer: "C) 4 m 50 cm", explanation: "450 cm = 400 cm (4 m) + 50 cm." },
+    { q: "Selesaikan: 2 m 35 cm + 1 m 40 cm = ?", options: ["A) 3 m 75 cm", "B) 3 m 65 cm", "C) 4 m 75 cm", "D) 3 m 85 cm"], answer: "A) 3 m 75 cm", explanation: "2 m + 1 m = 3 m; 35 cm + 40 cm = 75 cm." },
+    { q: "Selesaikan: 5 m - 2 m 25 cm = ?", options: ["A) 3 m 75 cm", "B) 2 m 75 cm", "C) 2 m 25 cm", "D) 3 m 25 cm"], answer: "B) 2 m 75 cm", explanation: "5 m = 4 m 100 cm. Tolakkan 2 m 25 cm = 2 m 75 cm." },
+    { q: "Tukarkan 6 km kepada meter (m).", options: ["A) 600 m", "B) 60 m", "C) 6,000 m", "D) 60,000 m"], answer: "C) 6,000 m", explanation: "1 km = 1,000 m, maka 6 km = 6,000 m." },
+    { q: "Tukarkan 3,250 m kepada kilometer dan meter.", options: ["A) 32 km 50 m", "B) 3 km 25 m", "C) 3 km 250 m", "D) 30 km 250 m"], answer: "C) 3 km 250 m", explanation: "3,250 m = 3,000 m (3 km) + 250 m." },
+    { q: "Hitung: 185 cm × 3 = ?", options: ["A) 555 cm", "B) 545 cm", "C) 565 cm", "D) 455 cm"], answer: "A) 555 cm", explanation: "185 × 3 = 555 cm (5 m 55 cm)." },
+    { q: "Bahagikan 6 m 40 cm dengan 2.", options: ["A) 3 m 20 cm", "B) 3 m 40 cm", "C) 2 m 20 cm", "D) 4 m 20 cm"], answer: "A) 3 m 20 cm", explanation: "6 m ÷ 2 = 3 m dan 40 cm ÷ 2 = 20 cm." },
+    { q: "Panjang reben biru ialah 1 m 60 cm dan reben merah 2 m 80 cm. Berapakah jumlah panjang kedua-duanya?", options: ["A) 3 m 40 cm", "B) 4 m 40 cm", "C) 4 m 20 cm", "D) 3 m 80 cm"], answer: "B) 4 m 40 cm", explanation: "1 m + 2 m = 3 m; 60 cm + 80 cm = 140 cm (1 m 40 cm) → 4 m 40 cm." },
+    { q: "Jarak rumah Ali ke sekolah ialah 2 km 500 m. Berapakah jarak pergi dan balik dalam meter?", options: ["A) 2,500 m", "B) 4,500 m", "C) 5,000 m", "D) 5,500 m"], answer: "C) 5,000 m", explanation: "2 km 500 m = 2,500 m. Pergi dan balik: 2,500 × 2 = 5,000 m." }
+];
 
+levelsQuestions[19] = [
+    { q: "Tukarkan 4 kg kepada gram (g).", options: ["A) 400 g", "B) 4,000 g", "C) 40 g", "D) 40,000 g"], answer: "B) 4,000 g", explanation: "1 kg = 1,000 g, maka 4 kg = 4,000 g." },
+    { q: "Tukarkan 2,350 g kepada kilogram dan gram.", options: ["A) 2 kg 35 g", "B) 23 kg 50 g", "C) 2 kg 350 g", "D) 20 kg 350 g"], answer: "C) 2 kg 350 g", explanation: "2,350 g = 2,000 g (2 kg) + 350 g." },
+    { q: "Selesaikan: 3 kg 400 g + 1 kg 250 g = ?", options: ["A) 4 kg 650 g", "B) 4 kg 550 g", "C) 5 kg 650 g", "D) 4 kg 750 g"], answer: "A) 4 kg 650 g", explanation: "3 kg + 1 kg = 4 kg; 400 g + 250 g = 650 g." },
+    { q: "Selesaikan: 6 kg - 2 kg 600 g = ?", options: ["A) 4 kg 400 g", "B) 3 kg 400 g", "C) 3 kg 600 g", "D) 4 kg 600 g"], answer: "B) 3 kg 400 g", explanation: "6 kg = 5 kg 1,000 g. Tolakkan 2 kg 600 g = 3 kg 400 g." },
+    { q: "Hitung: 750 g + 650 g dalam kilogram dan gram.", options: ["A) 1 kg 300 g", "B) 1 kg 400 g", "C) 2 kg 400 g", "D) 1 kg 500 g"], answer: "B) 1 kg 400 g", explanation: "750 + 650 = 1,400 g = 1 kg 400 g." },
+    { q: "Darabkan 1 kg 250 g dengan 3.", options: ["A) 3 kg 550 g", "B) 3 kg 750 g", "C) 4 kg 750 g", "D) 3 kg 250 g"], answer: "B) 3 kg 750 g", explanation: "1 kg × 3 = 3 kg; 250 g × 3 = 750 g." },
+    { q: "Bahagikan 4 kg 800 g kepada 4 bahagian sama rata.", options: ["A) 1 kg 20 g", "B) 1 kg 200 g", "C) 1 kg 400 g", "D) 2 kg 200 g"], answer: "B) 1 kg 200 g", explanation: "4 kg ÷ 4 = 1 kg; 800 g ÷ 4 = 200 g." },
+    { q: "Jisim sekampit beras ialah 5 kg. Ibu memasak 1 kg 750 g. Berapakah baki beras?", options: ["A) 4 kg 250 g", "B) 3 kg 250 g", "C) 3 kg 750 g", "D) 2 kg 250 g"], answer: "B) 3 kg 250 g", explanation: "5 kg - 1 kg 750 g = 3 kg 250 g." },
+    { q: "Jisim 2 kotak mangga ialah 3 kg 500 g. Berapakah jisim 4 kotak yang sama?", options: ["A) 6 kg 500 g", "B) 7 kg", "C) 7 kg 500 g", "D) 6 kg"], answer: "B) 7 kg", explanation: "3 kg 500 g × 2 = 6 kg 1,000 g = 7 kg." },
+    { q: "Bandingkan 2 kg 50 g dengan 2,500 g. Manakah yang lebih berat?", options: ["A) 2 kg 50 g", "B) 2,500 g", "C) Sama berat", "D) Tidak pasti"], answer: "B) 2,500 g", explanation: "2 kg 50 g = 2,050 g, yang lebih ringan daripada 2,500 g." }
+];
+
+levelsQuestions[20] = [
+    { q: "Tukarkan 7 liter (l) kepada mililiter (ml).", options: ["A) 700 ml", "B) 7,000 ml", "C) 70 ml", "D) 70,000 ml"], answer: "B) 7,000 ml", explanation: "1 l = 1,000 ml, maka 7 l = 7,000 ml." },
+    { q: "Tukarkan 4,600 ml kepada liter dan mililiter.", options: ["A) 46 l 0 ml", "B) 4 l 60 ml", "C) 4 l 600 ml", "D) 40 l 600 ml"], answer: "C) 4 l 600 ml", explanation: "4,600 ml = 4,000 ml (4 l) + 600 ml." },
+    { q: "Selesaikan: 2 l 350 ml + 1 l 450 ml = ?", options: ["A) 3 l 700 ml", "B) 3 l 800 ml", "C) 4 l 800 ml", "D) 3 l 850 ml"], answer: "B) 3 l 800 ml", explanation: "2 l + 1 l = 3 l; 350 ml + 450 ml = 800 ml." },
+    { q: "Selesaikan: 5 l - 1 l 850 ml = ?", options: ["A) 4 l 150 ml", "B) 3 l 150 ml", "C) 3 l 850 ml", "D) 4 l 850 ml"], answer: "B) 3 l 150 ml", explanation: "5 l = 4 l 1,000 ml. Tolakkan 1 l 850 ml = 3 l 150 ml." },
+    { q: "Hitung: 650 ml + 550 ml dalam liter dan mililiter.", options: ["A) 1 l 100 ml", "B) 1 l 200 ml", "C) 2 l 200 ml", "D) 1 l 250 ml"], answer: "B) 1 l 200 ml", explanation: "650 + 550 = 1,200 ml = 1 l 200 ml." },
+    { q: "Darabkan 1 l 200 ml dengan 4.", options: ["A) 4 l 600 ml", "B) 4 l 800 ml", "C) 5 l 800 ml", "D) 4 l 200 ml"], answer: "B) 4 l 800 ml", explanation: "1 l × 4 = 4 l; 200 ml × 4 = 800 ml." },
+    { q: "Bahagikan 6 l 300 ml kepada 3 bahagian sama rata.", options: ["A) 2 l 10 ml", "B) 2 l 100 ml", "C) 2 l 300 ml", "D) 3 l 100 ml"], answer: "B) 2 l 100 ml", explanation: "6 l ÷ 3 = 2 l; 300 ml ÷ 3 = 100 ml." },
+    { q: "Sebuah balang ada 3 l air. 900 ml digunakan untuk menyiram pokok. Berapakah baki air?", options: ["A) 2 l 900 ml", "B) 2 l 100 ml", "C) 1 l 900 ml", "D) 3 l 100 ml"], answer: "B) 2 l 100 ml", explanation: "3,000 ml - 900 ml = 2,100 ml = 2 l 100 ml." },
+    { q: "Ali minum 750 ml air pada waktu pagi dan 850 ml pada waktu petang. Berapakah jumlah air dalam liter dan mililiter?", options: ["A) 1 l 500 ml", "B) 1 l 600 ml", "C) 2 l 600 ml", "D) 1 l 650 ml"], answer: "B) 1 l 600 ml", explanation: "750 + 850 = 1,600 ml = 1 l 600 ml." },
+    { q: "Sebuah tangki mengandungi 10 l air. Jika 2 l 500 ml dituang keluar, berapakah baki air?", options: ["A) 8 l 500 ml", "B) 7 l 500 ml", "C) 7 l 250 ml", "D) 8 l 250 ml"], answer: "B) 7 l 500 ml", explanation: "10 l - 2 l 500 ml = 7 l 500 ml." }
+];
 // ==========================================
 // MODUL JALAN KIRA TAMBAH & TOLAK (SNAP BUKU)
 // ==========================================
@@ -1298,24 +1314,24 @@ const bankSoalanTambah = {
     // ---> KOD BARU DITAMBAH DI SINI: BAHAGIAN A & BAHAGIAN B OPERASI TOLAK <---
     "tanpa-pinjaman": {
         title: "Bentuk Lazim Tolak (Tanpa Pinjaman)",
-        image: "background/Images/IMG_8984.jpeg", //[span_3](start_span)[span_3](end_span)
+        image: "background/Images/IMG_8984.jpeg",
         questions: [
-            { id: 11, q: "1. 5,896 - 2,341 = ?", answer: "3,555" }, //[span_4](start_span)[span_4](end_span)
-            { id: 12, q: "2. 7,645 - 4,120 = ?", answer: "3,525" }, //[span_5](start_span)[span_5](end_span)
-            { id: 13, q: "3. 8,973 - 3,521 = ?", answer: "5,452" }, //[span_6](start_span)[span_6](end_span)
-            { id: 14, q: "4. 14,689 - 11,234 = ?", answer: "3,455" }, //[span_7](start_span)[span_7](end_span)
-            { id: 15, q: "5. 29,854 - 16,423 = ?", answer: "13,431" } //[span_8](start_span)[span_8](end_span)
+            { id: 11, q: "1. 5,896 - 2,341 = ?", answer: "3,555" },
+            { id: 12, q: "2. 7,645 - 4,120 = ?", answer: "3,525" },
+            { id: 13, q: "3. 8,973 - 3,521 = ?", answer: "5,452" },
+            { id: 14, q: "4. 14,689 - 11,234 = ?", answer: "3,455" },
+            { id: 15, q: "5. 29,854 - 16,423 = ?", answer: "13,431" }
         ]
     },
     "pinjaman-bersiri": {
         title: "Bentuk Lazim Tolak (Pinjaman Bersiri)",
-        image: "background/Images/IMG_8986.jpeg", //[span_9](start_span)[span_9](end_span)
+        image: "background/Images/IMG_8986.jpeg",
         questions: [
-            { id: 16, q: "1. 400 - 156 = ?", answer: "244" }, //[span_10](start_span)[span_10](end_span)
-            { id: 17, q: "2. 800 - 347 = ?", answer: "453" }, //[span_11](start_span)[span_11](end_span)
-            { id: 18, q: "3. 3,000 - 1,245 = ?", answer: "1,755" }, //[span_12](start_span)[span_12](end_span)
-            { id: 19, q: "4. 7,000 - 2,683 = ?", answer: "4,317" }, //[span_13](start_span)[span_13](end_span)
-            { id: 20, q: "5. 20,000 - 4,568 = ?", answer: "15,432" } //[span_14](start_span)[span_14](end_span)
+            { id: 16, q: "1. 400 - 156 = ?", answer: "244" },
+            { id: 17, q: "2. 800 - 347 = ?", answer: "453" },
+            { id: 18, q: "3. 3,000 - 1,245 = ?", answer: "1,755" },
+            { id: 19, q: "4. 7,000 - 2,683 = ?", answer: "4,317" },
+            { id: 20, q: "5. 20,000 - 4,568 = ?", answer: "15,432" }
         ]
     } 
 };
@@ -1329,6 +1345,7 @@ function openTambahTolakMenu() {
 
 // 3. Paparkan 5 soalan dalam 1 halaman berserta gambar rujukan & butang snap
 function bukaHalamanSoalan(kategoriKey) {
+    currentKategoriKey = kategoriKey;
     let data = bankSoalanTambah[kategoriKey];
     studentWorkingPhotos = {}; // Reset memori gambar
     
@@ -1366,7 +1383,10 @@ async function submitAllAnswers() {
     alert("⏳ Sedang menghantar jawapan dan jalan kerja ke pangkalan data...");
 
     try {
-        let activeQuestions = bankSoalanTambah[Object.keys(bankSoalanTambah).find(key => bankSoalanTambah[key].title === categoryTitle)]?.questions || [];
+        const matchedKey = currentKategoriKey && bankSoalanTambah[currentKategoriKey]
+            ? currentKategoriKey
+            : Object.keys(bankSoalanTambah).find(key => bankSoalanTambah[key].title === categoryTitle);
+        let activeQuestions = (matchedKey && bankSoalanTambah[matchedKey]?.questions) || [];
 
         for (let item of activeQuestions) {
             let inputField = document.getElementById(`ans-${item.id}`);
@@ -1381,7 +1401,8 @@ async function submitAllAnswers() {
                 jawapanPelajar: userAnswer,
                 jawapanSebenar: item.answer,
                 gambarJalanKerja: photoBase64,
-                tarikhMasa: new Date().toLocaleString()
+                tarikhMasa: new Date().toLocaleString(),
+                timestamp: Date.now()
             });
         }
 
