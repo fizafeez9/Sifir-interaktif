@@ -345,6 +345,11 @@ function showMainMenu() {
     document.getElementById('main-menu-page').classList.remove('hidden');
     document.body.classList.add('menu-active-bg');
     syncCreditUI();
+
+    if (sessionStorage.getItem('showPromoAfterLogin') === '1') {
+        sessionStorage.removeItem('showPromoAfterLogin');
+        setTimeout(showLoginPromoPopup, 150);
+    }
 }
 
 // ---> 1. KOD DIUBAH DI SINI: Buka senarai Level 1-20 dengan 5 Kredit & lock level selesai <---
@@ -707,6 +712,7 @@ async function handleLogin(e) {
             studentData.name = studentDoc.name;
             studentData.email = studentDoc.email;
 
+            sessionStorage.setItem('showPromoAfterLogin', '1');          
             document.getElementById('welcome-msg').innerText = `Hai, ${studentData.name}!`;
             document.getElementById('login-page').classList.add('hidden');
             showMainMenu();
