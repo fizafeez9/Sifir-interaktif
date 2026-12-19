@@ -641,6 +641,52 @@ async function handleRegister(e) {
     }
 }
 
+function showLoginPromoPopup() {
+    const existing = document.getElementById('login-promo-popup');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'login-promo-popup';
+    overlay.style.cssText = [
+        'position:fixed',
+        'inset:0',
+        'background:rgba(15,23,42,0.65)',
+        'display:flex',
+        'align-items:center',
+        'justify-content:center',
+        'padding:18px',
+        'z-index:9999'
+    ].join(';');
+
+    overlay.innerHTML = `
+        <div style="background:#ffffff;max-width:380px;width:100%;border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.28);border:3px solid #4e54c8;">
+            <div style="font-size:38px;line-height:1;margin-bottom:8px;">🎁</div>
+            <h3 style="margin:0 0 8px;color:#1e293b;font-size:20px;">Bonus Kredit Menanti!</h3>
+            <p style="margin:0 0 18px;color:#334155;font-size:15px;line-height:1.5;font-weight:600;">
+                Jom buat latihan &amp; kefahaman cikgu nak reward 100 kredit tambahan 🤩
+            </p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <button type="button" id="promo-go-latihan-btn"
+                    style="background:#22c55e;color:#fff;border:none;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer;">
+                    🚀 Jom Latihan &amp; Kefahaman
+                </button>
+                <button type="button" id="promo-close-btn"
+                    style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;">
+                    Nanti Dulu
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    document.getElementById('promo-close-btn').onclick = () => overlay.remove();
+    document.getElementById('promo-go-latihan-btn').onclick = () => {
+        overlay.remove();
+        showLevelSelection();
+    };
+}
+
 async function handleLogin(e) {
     e.preventDefault();
     let emailInput = document.getElementById('login-email').value.trim();
@@ -664,6 +710,7 @@ async function handleLogin(e) {
             document.getElementById('welcome-msg').innerText = `Hai, ${studentData.name}!`;
             document.getElementById('login-page').classList.add('hidden');
             showMainMenu();
+            showLoginPromoPopup();
         } else {
             alert("❌ Kata laluan salah! Sila cuba lagi.");
         }
