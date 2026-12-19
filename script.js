@@ -386,20 +386,19 @@ function showLevelSelection() {
     list.innerHTML = '';
 
     for (let lvl = 1; lvl <= 20; lvl++) {
-        const locked = isLevelCompleted(lvl);
+                const locked = isLevelCompleted(lvl);
         let row = document.createElement('button');
         row.type = 'button';
         row.className = 'level-btn';
-        row.disabled = locked;
+        row.setAttribute('onclick', `openLatihanKefahamanLevel(${lvl}, ${locked})`);
 
         if (locked) {
-            row.style.cssText = "display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 10px 12px; opacity: 0.72; cursor: not-allowed; background: #e9ecef; border-color: #adb5bd;";
+            row.style.cssText = "display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 10px 12px; opacity: 0.88; cursor: pointer; background: #e9ecef; border-color: #adb5bd;";
             row.innerHTML = `
                 <span>Level ${lvl}: ${levelTitles[lvl] || ''}</span>
-                <span style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap;">🔒 Selesai (5 Kredit)</span>
+                <span style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; white-space: nowrap;">🔒 Selesai • Ulangkaji</span>
             `;
         } else {
-            row.setAttribute('onclick', `openLatihanKefahamanLevel(${lvl})`);
             row.style.cssText = "display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 10px 12px;";
             row.innerHTML = `
                 <span>Level ${lvl}: ${levelTitles[lvl] || ''}</span>
@@ -410,12 +409,9 @@ function showLevelSelection() {
     }
 }
 
-function openLatihanKefahamanLevel(lvl) {
-    if (isLevelCompleted(lvl)) {
-        alert(`🔒 Level ${lvl} sudah selesai dan 5 kredit telah direkodkan. Tidak boleh dijawab semula.`);
-        return;
-    }
+let isLatihanReviewMode = false;
 
+function openLatihanKefahamanLevel(lvl, isReviewMode = false) {
     const questions = latihanKefahamanQuestions[lvl] || [];
     if (questions.length !== 5) {
         alert(`Level ${lvl} (5 Kredit) — soalan belum lengkap.`);
@@ -423,6 +419,7 @@ function openLatihanKefahamanLevel(lvl) {
     }
 
     isLatihanKefahamanMode = true;
+    isLatihanReviewMode = Boolean(isReviewMode || isLevelCompleted(lvl));
     isPiawaianMode = false;
     isTahun2Mode = false;
     isTahun3Mode = false;
@@ -459,7 +456,9 @@ function openLatihanKefahamanLevel(lvl) {
     const submitBtn = document.createElement('button');
     submitBtn.type = 'button';
     submitBtn.className = 'monster-btn btn-green';
-    submitBtn.innerText = `✅ Hantar Jawapan Level ${lvl}`;
+    submitBtn.innerText = isLatihanReviewMode
+        ? `🔄 Semak Ulangkaji Level ${lvl}`
+        : `✅ Hantar Jawapan Level ${lvl}`;
     submitBtn.onclick = () => submitLatihanKefahamanAnswers(lvl);
     inputWrap.appendChild(submitBtn);
 
@@ -512,7 +511,7 @@ function submitLatihanKefahamanAnswers(lvl) {
         <div style="max-height:220px;overflow-y:auto;margin-top:8px;">${reviewHtml.join('')}</div>
     `;
 
-    saveStudentHistory(
+        saveStudentHistory(
         `Latihan & Kefahaman (Lvl ${lvl})${wasLocked ? ' [Ulang]' : ''}`,
         `Skor: ${scoreCount}/${questions.length}`
     );
