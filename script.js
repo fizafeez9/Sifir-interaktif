@@ -20,8 +20,8 @@ const latihanKefahamanQuestions = {
         { q: "5. Bundarkan nombor 2,468 kepada ratus yang terdekat.", answers: ["2500", "2,500"] }
     ],
     2: [
-        { q: "1. Susun nombor berikut mengikut tertib menaik: 4,210, 4,120, 4,201, 4,021.", answers: ["4021, 4120, 4201, 4210", "4,021, 4,120, 4,201, 4,210"] },
-        { q: "2. Susun nombor berikut mengikut tertib menurun: 785, 875, 758, 857.", answers: ["875, 857, 785, 758"] },
+        { q: "1. Susun nombor berikut mengikut tertib menaik: 4,210, 4,120, 4,201, 4,021.", answers: ["4021, 4120, 4201, 4210", "4,021, 4,120, 4,201, 4,210", "4021,4120,4201,4210", "4,021,4,120,4,201,4,210"] },
+        { q: "2. Susun nombor berikut mengikut tertib menurun: 785, 875, 758, 857.", answers: ["875, 857, 785, 758", "875,857,785,758"] },
         { q: "3. Antara 3,654 dengan 3,564, nombor manakah yang lebih besar?", answers: ["3654", "3,654"] },
         { q: "4. Lengkapkan pola nombor berikut: 1,200, 1,250, ___, 1,350, 1,400.", answers: ["1300", "1,300"] },
         { q: "5. Isi tempat kosong dengan perkataan lebih daripada atau kurang daripada: 945 ___ 954.", answers: ["kurang daripada"] }
