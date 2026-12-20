@@ -181,12 +181,16 @@ function resetLatihanInputUI() {
 }
 
 // ==========================================
-// SISTEM KREDIT & LOCK LEVEL (LOCALSTORAGE)
+// SISTEM KREDIT & LOCK LEVEL (FIREBASE + LOCALSTORAGE CACHE)
 // ==========================================
 
 function getCreditStorageKey() {
-    const id = (studentData && studentData.email) ? studentData.email.toLowerCase() : 'guest';
+    const id = (studentData && studentData.email) ? studentData.email.toLowerCase().trim() : 'guest';
     return `credit_records_v1_${id}`;
+}
+
+function getCreditDocId() {
+    return (studentData && studentData.email) ? studentData.email.toLowerCase().trim() : '';
 }
 
 function loadCreditState() {
@@ -211,6 +215,74 @@ function loadCreditState() {
 
 function saveCreditState(state) {
     localStorage.setItem(getCreditStorageKey(), JSON.stringify(state));
+}
+
+async function syncCreditFromCloud() {
+    const emailKey = getCreditDocId();
+    if (!emailKey || !window.db || !window.doc || !window.getDoc) {
+        syncCreditUI();
+        return;
+    }
+
+    try {
+        const ref = window.doc(window.db, "student_credits", emailKey);
+        const snap = await window.getDoc(ref);
+        const localState = loadCreditState();
+
+        if (snap.exists()) {
+            const cloud = snap.data() || {};
+            const cloudLogs = Array.isArray(cloud.logs) ? cloud.logs : [];
+            const cloudLevels = Array.isArray(cloud.completedLevels) ? cloud.completedLevels : [];
+            const mergedLevels = [...new Set([
+                ...cloudLevels.map(Number).filter(Boolean),
+                ...localState.completedLevels.map(Number).filter(Boolean)
+            ])];
+            const mergedTotal = Math.max(Number(cloud.total) || 0, mergedLevels.length * 5, Number(localState.total) || 0);
+
+            const mergedState = {
+                total: mergedTotal,
+                logs: cloudLogs.length >= localState.logs.length ? cloudLogs : localState.logs,
+                completedLevels: mergedLevels
+            };
+
+            saveCreditState(mergedState);
+            if (window.setDoc) {
+                await window.setDoc(ref, {
+                    email: emailKey,
+                    name: studentData.name || cloud.name || '',
+                    total: mergedState.total,
+                    completedLevels: mergedState.completedLevels,
+                    logs: mergedState.logs.slice(0, 50),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            }
+        } else if (localState.total > 0 || localState.completedLevels.length > 0) {
+            await saveCreditToCloud(localState);
+        }
+    } catch (err) {
+        console.error("Gagal sync kredit dari Firebase:", err);
+    }
+
+    syncCreditUI();
+}
+
+async function saveCreditToCloud(state) {
+    const emailKey = getCreditDocId();
+    if (!emailKey || !window.db || !window.doc || !window.setDoc) return;
+
+    try {
+        const ref = window.doc(window.db, "student_credits", emailKey);
+        await window.setDoc(ref, {
+            email: emailKey,
+            name: studentData.name || '',
+            total: Number(state.total) || 0,
+            completedLevels: Array.isArray(state.completedLevels) ? state.completedLevels : [],
+            logs: Array.isArray(state.logs) ? state.logs.slice(0, 50) : [],
+            updatedAt: new Date().toISOString()
+        }, { merge: true });
+    } catch (err) {
+        console.error("Gagal simpan kredit ke Firebase:", err);
+    }
 }
 
 function isLevelCompleted(lvl) {
@@ -263,6 +335,7 @@ function completeLatihanLevel(lvl, score, totalQuestions = 5, questionRangeText 
     });
 
     saveCreditState(state);
+    saveCreditToCloud(state);
     syncCreditUI();
 
     const page = document.getElementById('latihan-kefahaman-page');
@@ -271,7 +344,8 @@ function completeLatihanLevel(lvl, score, totalQuestions = 5, questionRangeText 
     }
 }
 
-function openCreditModal() {
+async function openCreditModal() {
+    await syncCreditFromCloud();
     const state = loadCreditState();
     const modal = document.getElementById('credit-history-modal');
     const list = document.getElementById('credit-history-list');
