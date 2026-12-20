@@ -320,7 +320,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, query, where } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
         
         const firebaseConfig = {
             apiKey: "AIzaSyC1wfnCzIajnBDUbVvnGNv-f1rISiHXPdk",
@@ -338,6 +338,9 @@
         window.collection = collection;
         window.addDoc = addDoc;
         window.getDocs = getDocs;
+        window.doc = doc;
+        window.getDoc = getDoc;
+        window.setDoc = setDoc;
         window.query = query;
         window.where = where;
     </script>
