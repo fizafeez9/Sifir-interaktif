@@ -724,6 +724,15 @@ function showLoginPromoPopup() {
     const existing = document.getElementById('login-promo-popup');
     if (existing) existing.remove();
 
+    const emailKey = String((studentData && studentData.email) || '').toLowerCase().trim();
+    const isAisy = emailKey === 'amiaisy149@gmail.com';
+
+    const titleText = isAisy ? 'Semakan Cikgu untuk Aisy' : 'Bonus Kredit Menanti!';
+    const iconText = isAisy ? '📝' : '🎁';
+    const messageText = isAisy
+        ? 'Hai, Aisy! Cikgu dah semak jawapan Aisy tolong buat semula level di bawah dan dapatkan markah paling kurang 4/5. Dah siap cikgu terus Send Touch N Go Gift Aisy ya! 😉'
+        : 'Jom buat latihan &amp; kefahaman cikgu nak reward 100 kredit tambahan 🤩';
+
     const overlay = document.createElement('div');
     overlay.id = 'login-promo-popup';
     overlay.style.cssText = [
@@ -734,15 +743,15 @@ function showLoginPromoPopup() {
         'align-items:center',
         'justify-content:center',
         'padding:18px',
-        'z-index:9999'
+        'z-index:99999'
     ].join(';');
 
     overlay.innerHTML = `
         <div style="background:#ffffff;max-width:380px;width:100%;border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.28);border:3px solid #4e54c8;">
-            <div style="font-size:38px;line-height:1;margin-bottom:8px;">🎁</div>
-            <h3 style="margin:0 0 8px;color:#1e293b;font-size:20px;">Bonus Kredit Menanti!</h3>
+            <div style="font-size:38px;line-height:1;margin-bottom:8px;">${iconText}</div>
+            <h3 style="margin:0 0 8px;color:#1e293b;font-size:20px;">${escapeHtml(titleText)}</h3>
             <p style="margin:0 0 18px;color:#334155;font-size:15px;line-height:1.5;font-weight:600;">
-                Jom buat latihan &amp; kefahaman cikgu nak reward 100 kredit tambahan 🤩
+                ${isAisy ? escapeHtml(messageText) : messageText}
             </p>
             <div style="display:flex;flex-direction:column;gap:10px;">
                 <button type="button" id="promo-go-latihan-btn"
