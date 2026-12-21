@@ -744,26 +744,16 @@ function showLoginPromoPopup() {
             <p style="margin:0 0 18px;color:#334155;font-size:15px;line-height:1.5;font-weight:600;">
                 Teruskan buat latihan matematik untuk aktifkan reward Touch N Go Gift seterusnya di Ujian Penilaian 🤩 Buat pengiraan dengan cekap dan cikgu ucapkan selamat berjaya!
             </p>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-                <button type="button" id="promo-go-latihan-btn"
-                    style="background:#22c55e;color:#fff;border:none;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer;">
-                    🚀 Jom Latihan &amp; Kefahaman
-                </button>
-                <button type="button" id="promo-close-btn"
-                    style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;">
-                    Nanti Dulu
-                </button>
-            </div>
+            <button type="button" id="promo-continue-btn"
+                style="width:100%;background:#4e54c8;color:#fff;border:none;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer;">
+                Teruskan latihan
+            </button>
         </div>
     `;
 
     document.body.appendChild(overlay);
 
-    document.getElementById('promo-close-btn').onclick = () => overlay.remove();
-    document.getElementById('promo-go-latihan-btn').onclick = () => {
-        overlay.remove();
-        showLevelSelection();
-    };
+    document.getElementById('promo-continue-btn').onclick = () => overlay.remove();
 }
 
 async function handleLogin(e) {
