@@ -724,28 +724,6 @@ function showLoginPromoPopup() {
     const existing = document.getElementById('login-promo-popup');
     if (existing) existing.remove();
 
-    const emailKey = String((studentData && studentData.email) || '').toLowerCase().trim();
-    const isAisy = emailKey === 'amiaisy149@gmail.com';
-
-    const titleText = isAisy ? 'Semakan Cikgu untuk Aisy' : 'Bonus Kredit Menanti!';
-    const iconText = isAisy ? '📝' : '🎁';
-    const messageText = isAisy
-        ? 'Hai, Aisy! Cikgu dah semak jawapan Aisy tolong buat semula level di bawah dan dapatkan markah paling kurang 4/5. Dah siap cikgu terus Send Touch N Go Gift Aisy ya! 😉'
-        : 'Jom buat latihan &amp; kefahaman cikgu nak reward 100 kredit tambahan 🤩';
-
-    const aisyLevelsHtml = isAisy
-        ? `
-            <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;margin-bottom:16px;text-align:left;font-size:13.5px;color:#0f172a;">
-                <div style="font-weight:700;margin-bottom:6px;color:#4e54c8;">📌 Level perlu dibuat semula:</div>
-                <ul style="margin:0;padding-left:18px;line-height:1.6;font-weight:600;">
-                    <li>Level 10</li>
-                    <li>Level 19</li>
-                    <li>Level 20</li>
-                </ul>
-            </div>
-        `
-        : '';
-
     const overlay = document.createElement('div');
     overlay.id = 'login-promo-popup';
     overlay.style.cssText = [
@@ -761,12 +739,11 @@ function showLoginPromoPopup() {
 
     overlay.innerHTML = `
         <div style="background:#ffffff;max-width:380px;width:100%;border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.28);border:3px solid #4e54c8;">
-            <div style="font-size:38px;line-height:1;margin-bottom:8px;">${iconText}</div>
-            <h3 style="margin:0 0 8px;color:#1e293b;font-size:20px;">${escapeHtml(titleText)}</h3>
-            <p style="margin:0 0 14px;color:#334155;font-size:15px;line-height:1.5;font-weight:600;">
-                ${isAisy ? escapeHtml(messageText) : messageText}
+            <div style="font-size:38px;line-height:1;margin-bottom:8px;">🎁</div>
+            <h3 style="margin:0 0 8px;color:#1e293b;font-size:20px;">Bonus Kredit Menanti!</h3>
+            <p style="margin:0 0 18px;color:#334155;font-size:15px;line-height:1.5;font-weight:600;">
+                Teruskan buat latihan matematik untuk aktifkan reward Touch N Go Gift seterusnya di Ujian Penilaian 🤩 Buat pengiraan dengan cekap dan cikgu ucapkan selamat berjaya!
             </p>
-            ${aisyLevelsHtml}
             <div style="display:flex;flex-direction:column;gap:10px;">
                 <button type="button" id="promo-go-latihan-btn"
                     style="background:#22c55e;color:#fff;border:none;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer;">
